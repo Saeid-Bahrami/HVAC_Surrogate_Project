@@ -21,7 +21,7 @@
 
 ## Fourier Neural Operator (FNO) Fluid-Thermal Surrogate (Live Inference)
 
-This deployment repository serves a lightweight **2D Fourier Neural Operator (FNO)** microservice for rapid surrogate prediction of coupled fluid-thermal fields. Given parametric inlet velocity ($V_{\text{in}} \in [0.5, 3.0]\,\text{m/s}$) and inlet temperature ($T_{\text{in}} \in [288.15, 303.15]\,\text{K}$) boundary conditions on a $64 \times 64$ grid, the service predicts steady-state velocity ($V_x$, $V_y$) and temperature ($T$) fields directly on standard CPU instances.
+This deployment repository serves a lightweight **2D Fourier Neural Operator (FNO)** microservice for rapid surrogate prediction of coupled fluid-thermal fields. Given parametric inlet velocity ($V_{\text{in}} \in [0.5, 3.0]$ m/s) and inlet temperature ($T_{\text{in}} \in [288.15, 303.15]$ K) boundary conditions on a $64 \times 64$ grid, the service predicts steady-state velocity ($V_x$, $V_y$) and temperature ($T$) fields directly on standard CPU instances.
 
 The underlying 2D laminar Boussinesq Navier–Stokes/energy solver, Latin Hypercube Sampling (LHS) dataset generator, and PyTorch training pipeline reside in the core repository: **[SciML-Thermo-Fluid](https://github.com/Saeid-Bahrami/SciML-Thermo-Fluid)**.
 
