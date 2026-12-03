@@ -50,7 +50,7 @@ class FNOConfig:
     weights_path_pth: str = "weights_real_v2.pth"  # Optional fallback archive
 
     # Forward Min-Max scaling constants (matched to trained weights)
-    X_MIN: Tuple[float, float] = (0.0, 0.0)
+    X_MIN: Tuple[float, float] = (0.5005900859832764, 288.1639404296875)
     X_MAX: Tuple[float, float] = (2.997745990753174, 303.1484069824219)
 
     # Inverse Min-Max scaling constants pre-shaped for (1, 3, 1, 1) broadcasting
@@ -185,26 +185,24 @@ def prepare_input_tensor(
     device: str = "cpu",
 ) -> torch.Tensor:
     """
-    Applies forward Min-Max scaling and populates the left-wall inlet boundary slice
-    on a (1, 2, 64, 64) tensor using vectorized indexing.
+    Applies forward Min-Max scaling and broadcasts normalized inlet velocity and
+    temperature across the (1, 2, 64, 64) spatial grid.
 
     Args:
         request: Validated SimulationRequest with inlet velocity and temperature.
-        x_min: Per-channel minimum scaling bounds.
-        x_max: Per-channel maximum scaling bounds.
+        x_min: Per-parameter minimum scaling bounds from the training split.
+        x_max: Per-parameter maximum scaling bounds from the training split.
         device: Target PyTorch device string.
 
     Returns:
-        torch.Tensor: Scaled boundary-condition input tensor of shape (1, 2, 64, 64).
+        torch.Tensor: Broadcast boundary-condition tensor of shape (1, 2, 64, 64).
     """
     vel_scaled = (request.velocity - x_min[0]) / (x_max[0] - x_min[0])
     temp_scaled = (request.temperature - x_min[1]) / (x_max[1] - x_min[1])
 
-    input_tensor = torch.zeros((1, 2, 64, 64), dtype=torch.float32, device=device)
-
-    # Inject scaled boundary values along the left-wall inlet slice (y in [50, 58), x = 0)
-    input_tensor[0, 0, 50:58, 0] = vel_scaled
-    input_tensor[0, 1, 50:58, 0] = temp_scaled
+    input_tensor = torch.empty((1, 2, 64, 64), dtype=torch.float32, device=device)
+    input_tensor[0, 0].fill_(vel_scaled)
+    input_tensor[0, 1].fill_(temp_scaled)
 
     return input_tensor
 
