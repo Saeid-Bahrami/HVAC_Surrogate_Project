@@ -32,7 +32,7 @@ The underlying 2D laminar Boussinesq Navier–Stokes/energy solver, Latin Hyperc
 
 ### Deployment Architecture
 
-* **Warm-Instance RAM Caching:** Pre-trained operator weights (`weights_real_v2.npz`) are loaded into RAM during FastAPI `lifespan` startup for sub-second inference on active instances, paired with client-side idle pre-warming to mitigate on-demand instance wake-up latency.
+* **Warm-Instance RAM Caching:** Pre-trained operator weights (`weights_real_v2.npz`) are loaded once into RAM during FastAPI `lifespan` startup for rapid CPU inference on active instances.
 * **Pickle-Free Weight Loading:** Model parameters are deserialized directly from a compressed NumPy archive (`allow_pickle=False`) and evaluated under `@torch.inference_mode()` on CPU.
 * **Containerized Reproducibility:** Packaged with a minimal CPU-only Docker image for portable cloud or local evaluation.
 
